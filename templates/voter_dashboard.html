@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Campaigns — ECI MP Voter{% endblock %}
+{% block content %}
+
+<div class="page-header">
+  <h1>Active Campaigns</h1>
+  <p>Logged in as <strong>{{ session.voter_name }}</strong> — Constituency: <strong style="color:var(--saffron);">{{ session.voter_const }}</strong></p>
+</div>
+
+{% if campaigns %}
+  <div style="display:grid;gap:1.25rem;">
+    {% for c in campaigns %}
+    <div class="card" style="{% if c.already_voted %}opacity:0.7;{% endif %}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+        <div style="flex:1;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.5rem;">
+            <span class="badge badge-active">● Active</span>
+            {% if c.already_voted %}
+              <span class="badge badge-published">✓ Voted</span>
+            {% endif %}
+          </div>
+          <h3 style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;margin-bottom:0.3rem;">
+            {{ c.CampaignName }}
+          </h3>
+          <div style="color:var(--muted);font-size:0.875rem;display:flex;gap:1.25rem;flex-wrap:wrap;margin-top:0.5rem;">
+            <span>📍 {{ c.Constituency }}</span>
+            <span>👥 {{ c.candidate_count }} Candidates</span>
+            <span>🕐 Ends: {{ c.EndDateTime[:16] }}</span>
+          </div>
+        </div>
+
+        <div>
+          {% if c.already_voted %}
+            <div class="btn btn-outline" style="cursor:default;opacity:0.5;">✓ Already Voted</div>
+          {% else %}
+            <a href="/voter/vote/{{ c.CampaignID }}" class="btn btn-green">
+              🗳️ Vote Now →
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="card" style="text-align:center;padding:4rem 2rem;">
+    <div style="font-size:3rem;margin-bottom:1rem;">🗳️</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;">
+      No Active Campaigns
+    </h3>
+    <p style="color:var(--muted);max-width:380px;margin:0 auto;">
+      There are no active campaigns for your constituency
+      (<strong>{{ session.voter_const }}</strong>) right now.
+      Check back later.
+    </p>
+  </div>
+{% endif %}
+
+<div style="margin-top:1.5rem;text-align:center;">
+  <a href="/voter/logout" class="btn btn-outline btn-sm">Logout</a>
+</div>
+{% endblock %}

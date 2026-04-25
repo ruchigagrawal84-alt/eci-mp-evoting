@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ camp.CampaignName }} — ECI MP Admin{% endblock %}
+{% block content %}
+
+<div style="margin-bottom:1.5rem;">
+  <a href="/admin/dashboard" style="color:var(--muted);text-decoration:none;font-size:0.85rem;">← Back to Dashboard</a>
+</div>
+
+<!-- Campaign Header -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div style="color:var(--muted);font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.4rem;">
+        {{ camp.CampaignID }}
+      </div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;margin-bottom:0.4rem;">
+        {{ camp.CampaignName }}
+      </h2>
+      <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;">
+        <span style="color:var(--muted);">📍 {{ camp.Constituency }}</span>
+        <span style="color:var(--muted);">🕐 {{ camp.StartDateTime[:16] }} → {{ camp.EndDateTime[:16] }}</span>
+        {% if status == 'active' %}
+          <span class="badge badge-active">● Active</span>
+        {% elif status == 'upcoming' %}
+          <span class="badge badge-upcoming">◷ Upcoming</span>
+        {% else %}
+          <span class="badge badge-ended">✓ Ended</span>
+        {% endif %}
+        {% if camp.Published == 'Yes' %}
+          <span class="badge badge-published">Results Published</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if status == 'ended' and camp.Published != 'Yes' %}
+    <form method="POST" action="/admin/campaigns/{{ camp.CampaignID }}/publish"
+          onsubmit="return confirm('Publish results officially? This cannot be undone.')">
+      <button type="submit" class="btn btn-green">📢 Publish Results</button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if total_votes > 0 %}
+  <div style="margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border);">
+    <div style="color:var(--muted);font-size:0.82rem;margin-bottom:0.4rem;">Total Votes Cast</div>
+    <div style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--saffron);">
+      {{ total_votes }}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="grid-2" style="align-items:start;">
+
+  <!-- Candidates List -->
+  <div>
+    <div class="section-title">
+      Candidates
+      <span style="color:var(--muted);font-size:0.8rem;font-weight:400;">{{ candidates|length }} registered</span>
+    </div>
+
+    {% if candidates %}
+      {% for cand in candidates %}
+      <div class="card" style="margin-bottom:1rem;padding:1.25rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
+          <div>
+            <div style="font-weight:700;font-size:1rem;">{{ cand.Name }}</div>
+            <div style="color:var(--muted);font-size:0.83rem;">{{ cand.PartyName }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:1.5rem;">
+              {% if cand.PartySymbol == 'Lotus' %}🪷
+              {% elif cand.PartySymbol == 'Hand' %}✋
+              {% elif cand.PartySymbol == 'Broom' %}🧹
+              {% elif cand.PartySymbol == 'Elephant' %}🐘
+              {% elif cand.PartySymbol == 'Cycle' %}🚲
+              {% else %}🔹{% endif %}
+            </div>
+            <div style="font-size:0.75rem;color:var(--muted);">{{ cand.PartySymbol }}</div>
+          </div>
+        </div>
+
+        {% if total_votes > 0 %}
+        <div style="margin-top:0.75rem;">
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px;">
+            <span style="color:var(--muted);">{{ cand.votes }} votes</span>
+            <span style="font-weight:600;">{{ cand.pct }}%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" style="width:{{ cand.pct }}%;"></div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if cand.AdditionalInfo %}
+        <div style="margin-top:0.6rem;font-size:0.8rem;color:var(--muted);">ℹ {{ cand.AdditionalInfo }}</div>
+        {% endif %}
+        <div style="margin-top:0.5rem;font-size:0.75rem;color:var(--muted);">ID: {{ cand.CandidateID }}</div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="card" style="text-align:center;color:var(--muted);padding:2rem;">
+        No candidates added yet.
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Add Candidate Form -->
+  <div>
+    <div class="section-title">Add Candidate</div>
+    <div class="card">
+      <form method="POST" action="/admin/campaigns/{{ camp.CampaignID }}/add_candidate">
+        <div class="form-group">
+          <label>Candidate Name</label>
+          <input type="text" name="name" placeholder="Full name" required/>
+        </div>
+        <div class="form-group">
+          <label>Party Name</label>
+          <input type="text" name="party_name" placeholder="e.g. Bharatiya Janata Party" required/>
+        </div>
+        <div class="form-group">
+          <label>Party Symbol</label>
+          <input type="text" name="party_symbol" placeholder="e.g. Lotus, Hand, Broom" required/>
+        </div>
+        <div class="form-group">
+          <label>Additional Info <span style="color:var(--muted);font-weight:400;">(optional)</span></label>
+          <input type="text" name="additional_info" placeholder="e.g. Former MLA, Engineer"/>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">+ Add Candidate</button>
+      </form>
+    </div>
+
+    <!-- Winner highlight -->
+    {% if total_votes > 0 and candidates %}
+    <div class="card" style="margin-top:1rem;border-color:rgba(212,160,23,0.3);background:rgba(212,160,23,0.06);">
+      <div style="font-size:0.75rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--gold);margin-bottom:0.5rem;">🏆 Current Leader</div>
+      <div style="font-weight:700;font-size:1.1rem;">{{ candidates[0].Name }}</div>
+      <div style="color:var(--muted);font-size:0.85rem;">{{ candidates[0].PartyName }} — {{ candidates[0].votes }} votes ({{ candidates[0].pct }}%)</div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

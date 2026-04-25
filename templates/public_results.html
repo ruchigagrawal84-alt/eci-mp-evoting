@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Election Results — ECI MP{% endblock %}
+{% block content %}
+
+<div class="page-header" style="text-align:center;padding:2rem 0 1rem;">
+  <h1>📊 Published Election Results</h1>
+  <p>Official results declared by the Election Commission of India — Madhya Pradesh</p>
+</div>
+
+{% if campaigns %}
+  {% for camp in campaigns %}
+  <div class="card" style="margin-bottom:2rem;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);">
+      <div>
+        <span class="badge badge-published" style="margin-bottom:0.5rem;display:inline-block;">✓ Official Results</span>
+        <h2 style="font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;">{{ camp.CampaignName }}</h2>
+        <div style="color:var(--muted);font-size:0.875rem;margin-top:0.3rem;">
+          📍 {{ camp.Constituency }} &nbsp;|&nbsp; Total Votes: <strong style="color:var(--white);">{{ camp.total_votes }}</strong>
+        </div>
+      </div>
+      {% if camp.candidates %}
+      <div style="text-align:right;">
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.25rem;">🏆 Winner</div>
+        <div style="font-weight:700;color:#4ade80;font-size:1.1rem;">{{ camp.candidates[0].Name }}</div>
+        <div style="color:var(--muted);font-size:0.85rem;">{{ camp.candidates[0].PartyName }}</div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% for cand in camp.candidates %}
+    <div style="margin-bottom:1rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.25rem;">
+            {% if cand.PartySymbol == 'Lotus' %}🪷
+            {% elif cand.PartySymbol == 'Hand' %}✋
+            {% elif cand.PartySymbol == 'Broom' %}🧹
+            {% elif cand.PartySymbol == 'Elephant' %}🐘
+            {% elif cand.PartySymbol == 'Cycle' %}🚲
+            {% else %}🔹{% endif %}
+          </span>
+          <div>
+            <span style="font-weight:{% if loop.first %}700{% else %}500{% endif %};">{{ cand.Name }}</span>
+            {% if loop.first %}<span style="color:#fbbf24;font-size:0.75rem;margin-left:8px;">🏆</span>{% endif %}
+            <div style="font-size:0.78rem;color:var(--muted);">{{ cand.PartyName }}</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <span style="font-weight:700;">{{ cand.votes }}</span>
+          <span style="color:var(--muted);font-size:0.85rem;"> votes</span>
+          <span style="color:var(--saffron);font-weight:600;margin-left:8px;">{{ cand.pct }}%</span>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" style="width:{{ cand.pct }}%;{% if loop.first %}background:linear-gradient(90deg,#4ade80,#22c55e);{% endif %}"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+
+{% else %}
+  <div class="card" style="text-align:center;padding:4rem 2rem;">
+    <div style="font-size:3rem;margin-bottom:1rem;">📊</div>
+    <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;margin-bottom:0.5rem;">No Results Published Yet</h3>
+    <p style="color:var(--muted);">Results will appear here once the Election Commission publishes them.</p>
+  </div>
+{% endif %}
+
+<div style="text-align:center;margin-top:1.5rem;">
+  <a href="/" class="btn btn-outline">← Back to Home</a>
+</div>
+{% endblock %}

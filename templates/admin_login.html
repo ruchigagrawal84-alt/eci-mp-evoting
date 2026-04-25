@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — ECI MP{% endblock %}
+{% block content %}
+<style>
+  .auth-wrap {
+    max-width: 420px; margin: 3rem auto;
+  }
+  .auth-header { text-align: center; margin-bottom: 2rem; }
+  .auth-header .icon {
+    width: 72px; height: 72px; border-radius: 20px;
+    background: rgba(255,107,0,0.12); border: 1px solid rgba(255,107,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1.25rem;
+  }
+  .auth-header h1 { font-family:'Playfair Display',serif; font-size:1.7rem; font-weight:700; margin-bottom:0.3rem; }
+  .auth-header p  { color:var(--muted); font-size:0.9rem; }
+  .auth-card { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:2rem; }
+  .credentials-hint {
+    margin-top: 1.5rem; padding: 1rem 1.25rem;
+    background: rgba(255,107,0,0.06); border: 1px solid rgba(255,107,0,0.15);
+    border-radius: 12px; font-size: 0.82rem; color: var(--muted);
+  }
+  .credentials-hint strong { color: var(--saffron); }
+  .credentials-hint code {
+    background: rgba(255,255,255,0.08); padding: 2px 6px;
+    border-radius: 4px; font-size: 0.85rem; color: var(--white);
+  }
+  .back-link { display:block; text-align:center; margin-top:1.25rem; color:var(--muted); font-size:0.875rem; text-decoration:none; }
+  .back-link:hover { color:var(--white); }
+</style>
+
+<div class="auth-wrap">
+  <div class="auth-header">
+    <div class="icon">⚙️</div>
+    <h1>Admin Portal</h1>
+    <p>Election Commission of India — Madhya Pradesh</p>
+  </div>
+
+  <div class="auth-card">
+    <form method="POST">
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" placeholder="ECI_ADMIN" autocomplete="username" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required/>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full" style="margin-top:0.5rem;">
+        Login to Admin Portal →
+      </button>
+    </form>
+
+    <div class="credentials-hint">
+      <strong>Demo Credentials</strong><br/>
+      Username: <code>ECI_ADMIN</code><br/>
+      Password: <code>Admin@MP2024</code>
+    </div>
+  </div>
+
+  <a href="/" class="back-link">← Back to Home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Voter Registry — ECI MP Admin{% endblock %}
+{% block content %}
+
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;">
+  <div>
+    <a href="/admin/dashboard" style="color:var(--muted);text-decoration:none;font-size:0.85rem;">← Dashboard</a>
+    <h1>Voter Registry</h1>
+    <p>{{ voters|length }} registered voters in the system.</p>
+  </div>
+</div>
+
+<div class="card" style="padding:0;overflow:hidden;">
+  <table>
+    <thead>
+      <tr>
+        <th>Voter ID</th>
+        <th>Name</th>
+        <th>Constituency</th>
+        <th>Failed Attempts</th>
+        <th>Account Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in voters %}
+      <tr>
+        <td style="font-weight:600;font-family:monospace;">{{ v.VoterID }}</td>
+        <td>{{ v.Name }}</td>
+        <td style="color:var(--muted);">{{ v.Constituency }}</td>
+        <td style="text-align:center;">
+          {% set attempts = v.FailedAttempts|int %}
+          {% if attempts > 0 %}
+            <span style="color:#fbbf24;">{{ attempts }}/3</span>
+          {% else %}
+            <span style="color:var(--muted);">0</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if v.LockedUntil %}
+            <span class="badge badge-ended">🔒 Locked until {{ v.LockedUntil }}</span>
+          {% else %}
+            <span class="badge badge-active">● Active</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

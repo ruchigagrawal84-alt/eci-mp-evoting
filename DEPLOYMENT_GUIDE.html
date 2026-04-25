@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deployment Guide — ECI MP E-Voting</title>
+  <style>
+    :root {
+      --saffron: #FF6B00; --navy: #0A1628; --navy-m: #112240;
+      --green: #138808;   --white: #F8F6F0; --muted: #8899AA;
+      --gold: #D4A017;    --border: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      line-height: 1.7;
+    }
+    .tricolor { height: 5px; background: linear-gradient(90deg,#FF6B00 33%,#fff 33% 66%,#138808 66%); }
+
+    /* HEADER */
+    header {
+      text-align: center; padding: 3rem 1.5rem 2rem;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,107,0,0.12) 0%, transparent 60%);
+    }
+    .logo {
+      width: 72px; height: 72px; border-radius: 20px;
+      background: linear-gradient(135deg,var(--saffron),var(--gold));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 1.25rem;
+      box-shadow: 0 0 30px rgba(255,107,0,0.3);
+    }
+    header h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 0.4rem; }
+    header h1 span { color: var(--saffron); }
+    header p { color: var(--muted); font-size: 1rem; }
+
+    /* LAYOUT */
+    .container { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+    /* STEPS */
+    .phase {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .phase::before {
+      content: ''; position: absolute; top: 0; left: 0;
+      width: 4px; height: 100%;
+    }
+    .phase.orange::before { background: var(--saffron); }
+    .phase.green::before  { background: var(--green); }
+    .phase.blue::before   { background: #3b82f6; }
+    .phase.gold::before   { background: var(--gold); }
+
+    .phase-header {
+      display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem;
+    }
+    .phase-num {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; flex-shrink: 0;
+    }
+    .orange .phase-num { background: rgba(255,107,0,0.15); color: var(--saffron); }
+    .green  .phase-num { background: rgba(19,136,8,0.15);  color: #4ade80; }
+    .blue   .phase-num { background: rgba(59,130,246,0.15);color: #93c5fd; }
+    .gold   .phase-num { background: rgba(212,160,23,0.15);color: var(--gold); }
+
+    .phase-title { font-size: 1.2rem; font-weight: 700; }
+    .phase-sub   { color: var(--muted); font-size: 0.85rem; }
+
+    .step {
+      display: flex; gap: 14px; margin-bottom: 1.1rem; align-items: flex-start;
+    }
+    .step-dot {
+      width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; margin-top: 2px;
+    }
+    .orange .step-dot { background: rgba(255,107,0,0.12); color: var(--saffron); border: 1px solid rgba(255,107,0,0.3); }
+    .green  .step-dot { background: rgba(19,136,8,0.12);  color: #4ade80; border: 1px solid rgba(19,136,8,0.3); }
+    .blue   .step-dot { background: rgba(59,130,246,0.12);color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+    .gold   .step-dot { background: rgba(212,160,23,0.12);color: var(--gold); border: 1px solid rgba(212,160,23,0.3); }
+
+    .step-body { flex: 1; }
+    .step-body strong { display: block; font-weight: 700; margin-bottom: 4px; }
+    .step-body p  { color: var(--muted); font-size: 0.88rem; margin-bottom: 6px; }
+    .step-body img { max-width: 100%; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); }
+
+    /* CODE BLOCKS */
+    code, pre {
+      font-family: 'Consolas','Courier New', monospace;
+    }
+    .code-block {
+      background: #0d1f35; border: 1px solid rgba(255,107,0,0.2);
+      border-radius: 10px; padding: 1rem 1.25rem;
+      font-size: 0.85rem; color: #e2e8f0;
+      margin: 8px 0; overflow-x: auto;
+      white-space: pre;
+    }
+    .code-block .comment { color: #4a6580; }
+    .code-block .cmd     { color: #4ade80; }
+    .code-block .url     { color: #93c5fd; }
+    .code-block .val     { color: #fbbf24; }
+    .inline-code {
+      background: rgba(255,255,255,0.08); padding: 2px 7px;
+      border-radius: 5px; font-size: 0.85rem; color: var(--saffron);
+    }
+
+    /* CREDS TABLE */
+    .creds {
+      background: rgba(19,136,8,0.07); border: 1px solid rgba(19,136,8,0.2);
+      border-radius: 12px; padding: 1.25rem; margin-top: 0.75rem;
+    }
+    .creds h4 { color: #4ade80; margin-bottom: 0.75rem; font-size: 0.9rem; }
+    .creds table { width: 100%; border-collapse: collapse; }
+    .creds td { padding: 5px 10px; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .creds td:first-child { color: var(--muted); width: 35%; }
+    .creds td code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px; color: var(--white); }
+    .creds tr:last-child td { border-bottom: none; }
+
+    /* ALERT */
+    .alert {
+      padding: 0.9rem 1.1rem; border-radius: 10px;
+      font-size: 0.875rem; margin-top: 0.75rem;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .alert.warning { background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.2); color: #fde68a; }
+    .alert.info    { background: rgba(59,130,246,0.08); border: 1px solid rgba(59,130,246,0.2); color: #bfdbfe; }
+    .alert.success { background: rgba(19,136,8,0.08);  border: 1px solid rgba(19,136,8,0.2);  color: #bbf7d0; }
+
+    /* FOLDER TREE */
+    .tree {
+      background: #0d1f35; border: 1px solid var(--border);
+      border-radius: 10px; padding: 1.1rem 1.25rem;
+      font-family: monospace; font-size: 0.85rem;
+      color: #e2e8f0; margin: 8px 0;
+      line-height: 1.9;
+    }
+    .tree .folder { color: #93c5fd; }
+    .tree .file   { color: #e2e8f0; }
+    .tree .note   { color: #4a6580; }
+
+    /* SUMMARY */
+    .summary-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1rem; margin-top: 1.25rem;
+    }
+    .summary-card {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1.1rem; text-align: center;
+    }
+    .summary-card .icon { font-size: 1.75rem; margin-bottom: 0.4rem; }
+    .summary-card strong { display: block; font-size: 0.9rem; margin-bottom: 0.2rem; }
+    .summary-card span { color: var(--muted); font-size: 0.8rem; }
+    @media(max-width:600px) { .summary-grid { grid-template-columns:1fr; } }
+
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 2rem;
+      color: var(--muted); font-size: 0.82rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+<div class="tricolor"></div>
+
+<header>
+  <div class="logo">⚖</div>
+  <h1>Deploy ECI MP <span>E-Voting</span> Online</h1>
+  <p>Complete step-by-step guide to publish your app on the internet — Free, in 15 minutes</p>
+</header>
+
+<div class="container">
+
+  <!-- WHAT YOU NEED -->
+  <div class="phase orange">
+    <div class="phase-header">
+      <div class="phase-num">0</div>
+      <div>
+        <div class="phase-title">What You Need</div>
+        <div class="phase-sub">Before you start — things to create (all free)</div>
+      </div>
+    </div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="icon">🐙</div>
+        <strong>GitHub Account</strong>
+        <span>github.com — to store your code</span>
+      </div>
+      <div class="summary-card">
+        <div class="icon">☁️</div>
+        <strong>Render Account</strong>
+        <span>render.com — to host your app</span>
+      </div>
+      <div class="summary-card">
+        <div class="icon">🐍</div>
+        <strong>Python 3.10+</strong>
+        <span>Already installed on your PC</span>
+      </div>
+      <div class="summary-card">
+        <div class="icon">📁</div>
+        <strong>Your Project Files</strong>
+        <span>The evoting_deploy folder</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: FOLDER -->
+  <div class="phase orange">
+    <div class="phase-header">
+      <div class="phase-num">1</div>
+      <div>
+        <div class="phase-title">Prepare Your Project Folder</div>
+        <div class="phase-sub">Make sure all files are in the right place</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">1</div>
+      <div class="step-body">
+        <strong>Your folder must look exactly like this:</strong>
+        <div class="tree">
+<span class="folder">evoting_deploy/</span>
+├── <span class="file">app.py</span>              <span class="note">← Main Flask application</span>
+├── <span class="file">wsgi.py</span>             <span class="note">← Production server entry</span>
+├── <span class="file">data_manager.py</span>     <span class="note">← Data layer</span>
+├── <span class="file">utils.py</span>            <span class="note">← Helpers</span>
+├── <span class="file">requirements.txt</span>    <span class="note">← Python packages</span>
+├── <span class="file">render.yaml</span>         <span class="note">← Render.com config</span>
+├── <span class="file">.gitignore</span>          <span class="note">← Files to skip</span>
+├── <span class="folder">templates/</span>
+│   ├── <span class="file">base.html</span>
+│   ├── <span class="file">home.html</span>
+│   ├── <span class="file">admin_login.html</span>
+│   ├── <span class="file">admin_dashboard.html</span>
+│   ├── <span class="file">admin_create_campaign.html</span>
+│   ├── <span class="file">admin_campaign_detail.html</span>
+│   ├── <span class="file">admin_voters.html</span>
+│   ├── <span class="file">admin_audit.html</span>
+│   ├── <span class="file">voter_login.html</span>
+│   ├── <span class="file">voter_dashboard.html</span>
+│   ├── <span class="file">voter_vote.html</span>
+│   ├── <span class="file">voter_success.html</span>
+│   └── <span class="file">public_results.html</span>
+└── <span class="folder">data/</span>
+    └── <span class="file">.gitkeep</span>        <span class="note">← Empty file to keep folder</span></div>
+        <div class="alert info">ℹ Create an empty file called <code>.gitkeep</code> inside the <code>data/</code> folder — this ensures the folder is included in GitHub.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">2</div>
+      <div class="step-body">
+        <strong>Verify your requirements.txt contains:</strong>
+        <div class="code-block">flask&gt;=3.0.0
+pandas&gt;=2.0.0
+openpyxl&gt;=3.1.0
+gunicorn&gt;=21.2.0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: GITHUB -->
+  <div class="phase green">
+    <div class="phase-header">
+      <div class="phase-num">2</div>
+      <div>
+        <div class="phase-title">Upload Code to GitHub</div>
+        <div class="phase-sub">GitHub stores your code so Render can access it</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">1</div>
+      <div class="step-body">
+        <strong>Create a GitHub account</strong>
+        <p>Go to <strong>github.com</strong> → click Sign Up → enter email, password, username → verify your email</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">2</div>
+      <div class="step-body">
+        <strong>Create a new repository</strong>
+        <p>After logging in to GitHub:</p>
+        <p>→ Click the <strong>green "New"</strong> button (top left)<br/>
+           → Repository name: <code class="inline-code">eci-mp-evoting</code><br/>
+           → Keep it <strong>Public</strong><br/>
+           → Do NOT tick "Add README"<br/>
+           → Click <strong>"Create repository"</strong></p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">3</div>
+      <div class="step-body">
+        <strong>Install Git on your PC (if not installed)</strong>
+        <p>Download from <strong>git-scm.com</strong> → install with default settings → restart VS Code</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">4</div>
+      <div class="step-body">
+        <strong>Open VS Code terminal in your project folder and run these commands one by one:</strong>
+        <div class="code-block"><span class="comment"># Step 4a — Go to your project folder</span>
+<span class="cmd">cd</span> <span class="val">C:\Users\Ruchi\Desktop\DA\Placement\e-voting\evoting_deploy</span>
+
+<span class="comment"># Step 4b — Set up Git (only needed once ever)</span>
+<span class="cmd">git config --global user.email</span> <span class="val">"your@email.com"</span>
+<span class="cmd">git config --global user.name</span>  <span class="val">"Your Name"</span>
+
+<span class="comment"># Step 4c — Initialise Git in your project</span>
+<span class="cmd">git init</span>
+<span class="cmd">git add .</span>
+<span class="cmd">git commit -m</span> <span class="val">"Initial commit — ECI MP E-Voting"</span>
+
+<span class="comment"># Step 4d — Connect to your GitHub repo (replace YOUR_USERNAME)</span>
+<span class="cmd">git remote add origin</span> <span class="url">https://github.com/YOUR_USERNAME/eci-mp-evoting.git</span>
+<span class="cmd">git branch -M main</span>
+<span class="cmd">git push -u origin main</span></div>
+        <div class="alert warning">⚠ When pushing, GitHub may ask for your username and password. For the password, use a <strong>Personal Access Token</strong> — NOT your GitHub password. Create one at: GitHub → Settings → Developer settings → Personal access tokens → Generate new token (classic) → tick "repo" scope.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">5</div>
+      <div class="step-body">
+        <strong>Verify it worked</strong>
+        <p>Go to <span class="inline-code">github.com/YOUR_USERNAME/eci-mp-evoting</span> — you should see all your files there.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: RENDER -->
+  <div class="phase blue">
+    <div class="phase-header">
+      <div class="phase-num">3</div>
+      <div>
+        <div class="phase-title">Deploy on Render.com</div>
+        <div class="phase-sub">Render will host your app 24/7 for free</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">1</div>
+      <div class="step-body">
+        <strong>Create a Render account</strong>
+        <p>Go to <strong>render.com</strong> → Sign up with your GitHub account (easiest) → Verify email</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">2</div>
+      <div class="step-body">
+        <strong>Create a new Web Service</strong>
+        <p>On Render dashboard:<br/>
+           → Click <strong>"New +"</strong> button (top right)<br/>
+           → Select <strong>"Web Service"</strong><br/>
+           → Select <strong>"Build and deploy from a Git repository"</strong><br/>
+           → Click <strong>"Connect"</strong> next to your <code class="inline-code">eci-mp-evoting</code> repo</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">3</div>
+      <div class="step-body">
+        <strong>Fill in these settings exactly:</strong>
+        <div class="code-block">Name:             <span class="val">eci-mp-evoting</span>
+Region:           <span class="val">Singapore</span>  (closest to India)
+Branch:           <span class="val">main</span>
+Runtime:          <span class="val">Python 3</span>
+Build Command:    <span class="val">pip install -r requirements.txt</span>
+Start Command:    <span class="val">gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2</span>
+Instance Type:    <span class="val">Free</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">4</div>
+      <div class="step-body">
+        <strong>Add Environment Variables</strong>
+        <p>On the same page, scroll down to <strong>"Environment Variables"</strong> and add:</p>
+        <div class="code-block">FLASK_ENV    = <span class="val">production</span>
+PYTHONUTF8   = <span class="val">1</span>
+SECRET_KEY   = <span class="val">any-long-random-string-here-ECI2024!</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">5</div>
+      <div class="step-body">
+        <strong>Click "Create Web Service"</strong>
+        <p>Render will now build and deploy your app. This takes <strong>3–5 minutes</strong>. You'll see a build log scrolling on screen. Wait for it to say <strong>"Your service is live 🎉"</strong></p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">6</div>
+      <div class="step-body">
+        <strong>Get your live URL</strong>
+        <p>Render gives you a URL like:</p>
+        <div class="code-block"><span class="url">https://eci-mp-evoting.onrender.com</span></div>
+        <p>Open this URL in your browser — your app is live! 🎉</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: FIRST RUN -->
+  <div class="phase gold">
+    <div class="phase-header">
+      <div class="phase-num">4</div>
+      <div>
+        <div class="phase-title">First Time Setup on Live Site</div>
+        <div class="phase-sub">Seed demo data on the live server</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">1</div>
+      <div class="step-body">
+        <strong>Run the setup route once</strong>
+        <p>Open your browser and go to:</p>
+        <div class="code-block"><span class="url">https://eci-mp-evoting.onrender.com/setup</span></div>
+        <p>You'll see a confirmation page with green checkmarks. This creates all the voter data, campaigns, and candidates.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">2</div>
+      <div class="step-body">
+        <strong>Go to your live home page</strong>
+        <div class="code-block"><span class="url">https://eci-mp-evoting.onrender.com</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">3</div>
+      <div class="step-body">
+        <strong>Login credentials (same as local)</strong>
+        <div class="creds">
+          <h4>🔐 Admin Portal</h4>
+          <table>
+            <tr><td>Username</td><td><code>ECI_ADMIN</code></td></tr>
+            <tr><td>Password</td><td><code>Admin@MP2024</code></td></tr>
+          </table>
+        </div>
+        <div class="creds" style="margin-top:0.75rem;background:rgba(59,130,246,0.07);border-color:rgba(59,130,246,0.2);">
+          <h4 style="color:#93c5fd;">🗳️ Sample Voter Logins</h4>
+          <table>
+            <tr><td>MP001 / pass1234</td><td><code>Bhopal North</code></td></tr>
+            <tr><td>MP002 / sunita@99</td><td><code>Bhopal North</code></td></tr>
+            <tr><td>MP003 / vikram2024</td><td><code>Indore East</code></td></tr>
+            <tr><td>MP004 / priya@mp</td><td><code>Indore East</code></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert success">
+      ✓ Your ECI MP E-Voting Portal is now live on the internet. Share the URL with anyone to let them vote!
+    </div>
+  </div>
+
+  <!-- IMPORTANT NOTES -->
+  <div class="phase orange">
+    <div class="phase-header">
+      <div class="phase-num">⚠</div>
+      <div>
+        <div class="phase-title">Important Notes for Free Tier</div>
+        <div class="phase-sub">Things to know about Render's free plan</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">!</div>
+      <div class="step-body">
+        <strong>Free tier sleeps after 15 minutes of inactivity</strong>
+        <p>The first visit after inactivity will take 30–60 seconds to load (the server is "waking up"). This is normal on the free plan.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">!</div>
+      <div class="step-body">
+        <strong>Data resets when server restarts</strong>
+        <p>Render's free tier has a temporary filesystem — Excel files are deleted when the server restarts. To fix this permanently, you'd need to upgrade to a paid plan or switch to a proper database (SQLite/PostgreSQL). For a demo/project, the free tier is perfectly fine.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-dot">!</div>
+      <div class="step-body">
+        <strong>To update your app after making changes:</strong>
+        <div class="code-block"><span class="cmd">git add .</span>
+<span class="cmd">git commit -m</span> <span class="val">"Updated something"</span>
+<span class="cmd">git push</span></div>
+        <p>Render will automatically redeploy whenever you push to GitHub.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  ECI Madhya Pradesh E-Voting System &nbsp;|&nbsp; Deployment Guide &nbsp;|&nbsp;
+  Built with Flask + Render.com
+</footer>
+</body>
+</html>

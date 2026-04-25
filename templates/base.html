@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}ECI MP E-Voting{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --saffron:   #FF6B00;
+      --saffron-l: #FF8C38;
+      --navy:      #0A1628;
+      --navy-m:    #112240;
+      --navy-l:    #1A3360;
+      --green:     #138808;
+      --green-l:   #1aaa0a;
+      --white:     #F8F6F0;
+      --gold:      #D4A017;
+      --muted:     #8899AA;
+      --card-bg:   rgba(255,255,255,0.04);
+      --border:    rgba(255,255,255,0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--white);
+      min-height: 100vh;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 20% -10%, rgba(255,107,0,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 110%, rgba(19,136,8,0.10) 0%, transparent 55%);
+    }
+
+    /* ── NAV ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(10,22,40,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 12px;
+      text-decoration: none;
+    }
+    .nav-emblem {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--saffron), var(--gold));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: white;
+      box-shadow: 0 0 16px rgba(255,107,0,0.4);
+    }
+    .nav-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem; font-weight: 700;
+      color: var(--white); letter-spacing: 0.02em;
+    }
+    .nav-title span { color: var(--saffron); }
+    .nav-links { display: flex; align-items: center; gap: 8px; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none;
+      padding: 6px 14px; border-radius: 8px;
+      font-size: 0.875rem; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); background: var(--card-bg); }
+    .nav-links a.active { color: var(--white); }
+    .btn-nav {
+      padding: 8px 18px !important;
+      background: var(--saffron) !important;
+      color: white !important; border-radius: 8px !important;
+    }
+    .btn-nav:hover { background: var(--saffron-l) !important; }
+    .btn-nav-outline {
+      border: 1px solid var(--border) !important;
+      color: var(--white) !important;
+    }
+    .btn-nav-outline:hover { border-color: var(--saffron) !important; color: var(--saffron) !important; background: transparent !important; }
+
+    /* ── MAIN ── */
+    main { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+    /* ── FLASH ── */
+    .flash-wrap { max-width: 1100px; margin: 0 auto; padding: 1rem 1.5rem 0; }
+    .flash {
+      padding: 12px 18px; border-radius: 10px; font-size: 0.9rem;
+      font-weight: 500; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 10px;
+      animation: slideIn 0.3s ease;
+    }
+    @keyframes slideIn { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+    .flash.success { background: rgba(19,136,8,0.15); border: 1px solid rgba(19,136,8,0.3); color: #4ade80; }
+    .flash.error   { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+    .flash.info    { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 2rem;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: rgba(255,107,0,0.2); }
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700; margin-bottom: 0.25rem;
+    }
+    .card-sub { color: var(--muted); font-size: 0.875rem; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: 10px; border: none;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-primary { background: var(--saffron); color: white; }
+    .btn-primary:hover { background: var(--saffron-l); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,107,0,0.3); }
+    .btn-green  { background: var(--green); color: white; }
+    .btn-green:hover { background: var(--green-l); }
+    .btn-outline { background: transparent; color: var(--white); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--saffron); color: var(--saffron); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-full { width: 100%; justify-content: center; padding: 13px; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; letter-spacing: 0.05em; text-transform: uppercase; }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 11px 14px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      border-radius: 10px; color: var(--white);
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--saffron);
+      background: rgba(255,107,0,0.06);
+    }
+    .form-group select option { background: var(--navy-m); }
+    .form-hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+    }
+    .badge-active   { background: rgba(19,136,8,0.2);  color: #4ade80; border: 1px solid rgba(19,136,8,0.3); }
+    .badge-upcoming { background: rgba(212,160,23,0.2); color: #fbbf24; border: 1px solid rgba(212,160,23,0.3); }
+    .badge-ended    { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-published{ background: rgba(59,130,246,0.15);color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left; padding: 10px 16px;
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 12px 16px; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* ── GRID ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+    @media(max-width:768px) { .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; } }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem;
+    }
+    .page-header p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── STAT CARD ── */
+    .stat-card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.5rem;
+      text-align: center;
+    }
+    .stat-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem; font-weight: 700; line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+    .stat-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ── PROGRESS BAR ── */
+    .progress-wrap { background: rgba(255,255,255,0.08); border-radius: 4px; height: 8px; overflow: hidden; }
+    .progress-bar  { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--saffron), var(--gold)); transition: width 0.6s ease; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center; padding: 2rem;
+      color: var(--muted); font-size: 0.8rem;
+      border-top: 1px solid var(--border); margin-top: 4rem;
+    }
+
+    /* ── ASHOKA STRIPE ── */
+    .tricolor-bar {
+      height: 4px;
+      background: linear-gradient(90deg, #FF6B00 33%, #FFFFFF 33% 66%, #138808 66%);
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="tricolor-bar"></div>
+  <nav>
+    <a href="/" class="nav-brand">
+      <div class="nav-emblem">⚖</div>
+      <div class="nav-title">ECI <span>Madhya Pradesh</span></div>
+    </a>
+    <div class="nav-links">
+      {% if session.get('admin') %}
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/campaigns/create">New Campaign</a>
+        <a href="/admin/voters">Voters</a>
+        <a href="/admin/audit">Audit Log</a>
+        <a href="/admin/logout" class="btn-nav-outline btn">Logout</a>
+      {% elif session.get('voter_id') %}
+        <a href="/voter/dashboard">My Campaigns</a>
+        <a href="/voter/logout" class="btn-nav-outline btn">Logout</a>
+      {% else %}
+        <a href="/admin/login">Admin</a>
+        <a href="/voter/login" class="btn-nav">Vote Now</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-wrap">
+        {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">
+            {% if cat == 'success' %}✓{% elif cat == 'error' %}✗{% else %}ℹ{% endif %}
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer>
+    Election Commission of India — Madhya Pradesh E-Voting Portal &nbsp;|&nbsp;
+    Secure · Transparent · Democratic
+  </footer>
+</body>
+</html>

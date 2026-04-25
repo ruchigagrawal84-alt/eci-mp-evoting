@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Voter Login — ECI MP{% endblock %}
+{% block content %}
+<style>
+  .auth-wrap { max-width: 420px; margin: 3rem auto; }
+  .auth-header { text-align: center; margin-bottom: 2rem; }
+  .auth-header .icon {
+    width: 72px; height: 72px; border-radius: 20px;
+    background: rgba(19,136,8,0.12); border: 1px solid rgba(19,136,8,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1.25rem;
+  }
+  .auth-header h1 { font-family:'Playfair Display',serif; font-size:1.7rem; font-weight:700; margin-bottom:0.3rem; }
+  .auth-header p  { color:var(--muted); font-size:0.9rem; }
+  .auth-card { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:2rem; }
+  .voter-hint {
+    margin-top: 1.5rem; padding: 1rem 1.25rem;
+    background: rgba(19,136,8,0.06); border: 1px solid rgba(19,136,8,0.15);
+    border-radius: 12px; font-size: 0.82rem; color: var(--muted);
+  }
+  .voter-hint strong { color: #4ade80; }
+  .voter-hint code {
+    background: rgba(255,255,255,0.08); padding: 2px 6px;
+    border-radius: 4px; font-size: 0.85rem; color: var(--white);
+  }
+  .voter-hint table { width:100%; margin-top:0.5rem; border-collapse:collapse; }
+  .voter-hint td { padding: 2px 4px; vertical-align:top; }
+  .back-link { display:block; text-align:center; margin-top:1.25rem; color:var(--muted); font-size:0.875rem; text-decoration:none; }
+  .back-link:hover { color:var(--white); }
+</style>
+
+<div class="auth-wrap">
+  <div class="auth-header">
+    <div class="icon">🗳️</div>
+    <h1>Voter Portal</h1>
+    <p>Login with your Voter ID to cast your vote</p>
+  </div>
+
+  <div class="auth-card">
+    <form method="POST">
+      <div class="form-group">
+        <label>Voter ID</label>
+        <input type="text" name="voter_id" placeholder="e.g. MP001"
+               autocomplete="username" required style="text-transform:uppercase;"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••"
+               autocomplete="current-password" required/>
+      </div>
+      <button type="submit" class="btn btn-green btn-full" style="margin-top:0.5rem;">
+        Login & Vote →
+      </button>
+    </form>
+
+    <div class="voter-hint">
+      <strong>Demo Voter Credentials</strong>
+      <table>
+        <tr><td><code>MP001</code></td><td><code>pass1234</code></td><td style="color:var(--muted)">Bhopal North</td></tr>
+        <tr><td><code>MP002</code></td><td><code>sunita@99</code></td><td style="color:var(--muted)">Bhopal North</td></tr>
+        <tr><td><code>MP003</code></td><td><code>vikram2024</code></td><td style="color:var(--muted)">Indore East</td></tr>
+        <tr><td><code>MP004</code></td><td><code>priya@mp</code></td><td style="color:var(--muted)">Indore East</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <a href="/" class="back-link">← Back to Home</a>
+</div>
+{% endblock %}

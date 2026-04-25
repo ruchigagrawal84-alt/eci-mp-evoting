@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Create Campaign — ECI MP{% endblock %}
+{% block content %}
+<style>
+  .form-wrap { max-width: 620px; margin: 0 auto; }
+</style>
+
+<div class="form-wrap">
+  <div class="page-header">
+    <a href="/admin/dashboard" style="color:var(--muted);text-decoration:none;font-size:0.85rem;">← Back to Dashboard</a>
+    <h1 style="margin-top:0.5rem;">Create New Campaign</h1>
+    <p>Set up a new election campaign with constituency and time period.</p>
+  </div>
+
+  <div class="card">
+    <form method="POST">
+      <div class="form-group">
+        <label>Campaign Name</label>
+        <input type="text" name="name"
+               placeholder="e.g. MLA General Election – Bhopal North 2024" required/>
+        <div class="form-hint">Give a clear, descriptive name for this campaign.</div>
+      </div>
+
+      <div class="form-group">
+        <label>Constituency</label>
+        <select name="constituency" required>
+          <option value="" disabled selected>— Select Constituency —</option>
+          {% for c in constituencies %}
+          <option value="{{ c }}">{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Start Date & Time</label>
+          <input type="datetime-local" name="start_dt" required
+                 id="start_dt_picker"/>
+          <div class="form-hint">Format: YYYY-MM-DD HH:MM</div>
+        </div>
+        <div class="form-group">
+          <label>End Date & Time</label>
+          <input type="datetime-local" name="end_dt" required
+                 id="end_dt_picker"/>
+          <div class="form-hint">Must be after start time.</div>
+        </div>
+      </div>
+
+      <hr class="divider"/>
+
+      <div style="display:flex;gap:1rem;justify-content:flex-end;">
+        <a href="/admin/dashboard" class="btn btn-outline">Cancel</a>
+        <button type="submit" class="btn btn-primary">Create Campaign →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// Convert datetime-local value to our YYYY-MM-DD HH:MM format on submit
+document.querySelector('form').addEventListener('submit', function(e) {
+  ['start_dt', 'end_dt'].forEach(id => {
+    const el = document.getElementById(id + '_picker');
+    if (el && el.value) {
+      // datetime-local gives: 2024-11-01T08:00 → we need 2024-11-01 08:00
+      const hidden = document.createElement('input');
+      hidden.type = 'hidden';
+      hidden.name = id;
+      hidden.value = el.value.replace('T', ' ');
+      this.appendChild(hidden);
+      el.removeAttribute('name');
+    }
+  });
+});
+</script>
+{% endblock %}

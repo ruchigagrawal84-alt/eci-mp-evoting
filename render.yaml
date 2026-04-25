@@ -1,0 +1,17 @@
+# render.yaml — Render.com auto-deployment configuration
+# This file tells Render how to build and run your app
+
+services:
+  - type: web
+    name: eci-mp-evoting
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --timeout 120
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PYTHONUTF8
+        value: "1"
+    healthCheckPath: /health

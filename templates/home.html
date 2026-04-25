@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}ECI MP E-Voting — Home{% endblock %}
+
+{% block head %}
+<style>
+  .hero {
+    text-align: center; padding: 5rem 1rem 4rem;
+    position: relative;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,107,0,0.1); border: 1px solid rgba(255,107,0,0.2);
+    color: var(--saffron); padding: 6px 16px; border-radius: 20px;
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900; line-height: 1.15;
+    margin-bottom: 1.25rem;
+    background: linear-gradient(135deg, #fff 0%, rgba(255,255,255,0.7) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero h1 em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--muted); font-size: 1.1rem; max-width: 520px;
+    margin: 0 auto 2.5rem; line-height: 1.7;
+  }
+  .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .hero-actions .btn { padding: 14px 32px; font-size: 1rem; }
+
+  .portal-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+    max-width: 750px; margin: 4rem auto 0;
+  }
+  @media(max-width:600px) { .portal-cards { grid-template-columns:1fr; } }
+  .portal-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem 2rem; text-align: center;
+    text-decoration: none; color: var(--white);
+    transition: all 0.3s; cursor: pointer;
+    position: relative; overflow: hidden;
+  }
+  .portal-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, var(--glow) 0%, transparent 70%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .portal-card:hover::before { opacity: 1; }
+  .portal-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+  .portal-card.admin  { --glow: rgba(255,107,0,0.15); --accent: rgba(255,107,0,0.4); }
+  .portal-card.voter  { --glow: rgba(19,136,8,0.15);  --accent: rgba(19,136,8,0.4); }
+  .portal-icon {
+    width: 70px; height: 70px; border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 1.25rem;
+  }
+  .admin .portal-icon { background: rgba(255,107,0,0.15); }
+  .voter .portal-icon { background: rgba(19,136,8,0.15); }
+  .portal-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem; font-weight: 700; margin-bottom: 0.5rem;
+  }
+  .portal-card p { color: var(--muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.5rem; }
+  .portal-arrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 600; font-size: 0.9rem;
+  }
+  .admin .portal-arrow  { color: var(--saffron); }
+  .voter .portal-arrow  { color: var(--green-l); }
+
+  .features {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem;
+    margin-top: 4rem;
+  }
+  @media(max-width:600px) { .features { grid-template-columns:1fr; } }
+  .feature {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.5rem; text-align: center;
+  }
+  .feature-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+  .feature h4 { font-weight: 700; margin-bottom: 0.3rem; font-size: 0.95rem; }
+  .feature p  { color: var(--muted); font-size: 0.82rem; line-height: 1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-eyebrow">🇮🇳 Madhya Pradesh State Elections</div>
+  <h1>Vote for <em>Your</em><br>Representative</h1>
+  <p>Secure, transparent, and accessible online voting for the citizens of Madhya Pradesh.</p>
+  <div class="hero-actions">
+    <a href="/voter/login" class="btn btn-primary">Cast Your Vote →</a>
+    <a href="/admin/login" class="btn btn-outline">Admin Portal</a>
+  </div>
+</div>
+
+<div class="portal-cards">
+  <a href="/voter/login" class="portal-card voter">
+    <div class="portal-icon">🗳️</div>
+    <h3>Voter Portal</h3>
+    <p>Registered voters can log in with their Voter ID and cast their vote securely.</p>
+    <div class="portal-arrow">Enter Portal →</div>
+  </a>
+  <a href="/admin/login" class="portal-card admin">
+    <div class="portal-icon">⚙️</div>
+    <h3>Admin Portal</h3>
+    <p>Election administrators manage campaigns, candidates, and publish results.</p>
+    <div class="portal-arrow">Enter Portal →</div>
+  </a>
+</div>
+
+<div class="features">
+  <div class="feature">
+    <div class="feature-icon">🔐</div>
+    <h4>Secure Authentication</h4>
+    <p>SHA-256 hashed passwords with lockout protection after 3 failed attempts.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">✅</div>
+    <h4>One Vote Per Voter</h4>
+    <p>Each voter can vote exactly once per campaign. Duplicate votes are blocked.</p>
+  </div>
+  <div class="feature">
+    <div class="feature-icon">📋</div>
+    <h4>Full Audit Trail</h4>
+    <p>Every login, vote, and admin action is logged with timestamp for transparency.</p>
+  </div>
+</div>
+{% endblock %}

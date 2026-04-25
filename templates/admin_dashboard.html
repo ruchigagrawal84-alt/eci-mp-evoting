@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — ECI MP{% endblock %}
+{% block content %}
+<div class="page-header" style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Welcome back, <strong>{{ session.admin }}</strong> — Election Commission of India, MP</p>
+  </div>
+  <a href="/admin/campaigns/create" class="btn btn-primary">+ New Campaign</a>
+</div>
+
+<!-- Stats -->
+<div class="grid-4" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-number" style="color:var(--saffron);">{{ campaigns|length }}</div>
+    <div class="stat-label">Total Campaigns</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" style="color:#4ade80;">{{ active }}</div>
+    <div class="stat-label">Active Now</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" style="color:#fbbf24;">{{ upcoming }}</div>
+    <div class="stat-label">Upcoming</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number" style="color:var(--muted);">{{ total_votes }}</div>
+    <div class="stat-label">Votes Cast</div>
+  </div>
+</div>
+
+<!-- Campaigns Table -->
+<div class="card" style="padding:0;overflow:hidden;">
+  <div style="padding:1.5rem 1.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+    <div class="section-title" style="margin:0;">All Campaigns</div>
+    <a href="/admin/campaigns/create" class="btn btn-outline btn-sm">+ Add Campaign</a>
+  </div>
+
+  {% if campaigns %}
+  <table>
+    <thead>
+      <tr>
+        <th>Campaign</th>
+        <th>Constituency</th>
+        <th>Period</th>
+        <th>Candidates</th>
+        <th>Status</th>
+        <th>Results</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in campaigns %}
+      <tr>
+        <td>
+          <div style="font-weight:600;">{{ c.CampaignName }}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">{{ c.CampaignID }}</div>
+        </td>
+        <td style="color:var(--muted);">{{ c.Constituency }}</td>
+        <td style="font-size:0.82rem;color:var(--muted);">
+          {{ c.StartDateTime[:16] }}<br/>→ {{ c.EndDateTime[:16] }}
+        </td>
+        <td style="text-align:center;">{{ c.candidate_count }}</td>
+        <td>
+          {% if c.status == 'active' %}
+            <span class="badge badge-active">● Active</span>
+          {% elif c.status == 'upcoming' %}
+            <span class="badge badge-upcoming">◷ Upcoming</span>
+          {% else %}
+            <span class="badge badge-ended">✓ Ended</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if c.Published == 'Yes' %}
+            <span class="badge badge-published">Published</span>
+          {% else %}
+            <span style="color:var(--muted);font-size:0.8rem;">—</span>
+          {% endif %}
+        </td>
+        <td>
+          <a href="/admin/campaigns/{{ c.CampaignID }}" class="btn btn-outline btn-sm">View →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="padding:3rem;text-align:center;color:var(--muted);">
+    <div style="font-size:2rem;margin-bottom:1rem;">📋</div>
+    No campaigns yet. <a href="/admin/campaigns/create" style="color:var(--saffron);">Create one →</a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Quick Links -->
+<div class="grid-2" style="margin-top:1.5rem;">
+  <a href="/admin/voters" class="card" style="text-decoration:none;display:flex;align-items:center;gap:1rem;">
+    <div style="font-size:2rem;">👥</div>
+    <div>
+      <div style="font-weight:700;margin-bottom:0.2rem;">Voter Registry</div>
+      <div style="color:var(--muted);font-size:0.85rem;">View all registered voters</div>
+    </div>
+  </a>
+  <a href="/admin/audit" class="card" style="text-decoration:none;display:flex;align-items:center;gap:1rem;">
+    <div style="font-size:2rem;">📋</div>
+    <div>
+      <div style="font-weight:700;margin-bottom:0.2rem;">Audit Log</div>
+      <div style="color:var(--muted);font-size:0.85rem;">View all system activity</div>
+    </div>
+  </a>
+</div>
+{% endblock %}

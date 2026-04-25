@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Cast Vote — {{ camp.CampaignName }}{% endblock %}
+{% block content %}
+<style>
+  .vote-wrap { max-width: 680px; margin: 0 auto; }
+  .step-bar {
+    display: flex; gap: 0; margin-bottom: 2rem;
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .step {
+    flex: 1; padding: 12px; text-align: center;
+    font-size: 0.8rem; font-weight: 600; color: var(--muted);
+    border-right: 1px solid var(--border);
+  }
+  .step:last-child { border-right: none; }
+  .step.active { background: rgba(255,107,0,0.1); color: var(--saffron); }
+  .step.done   { color: #4ade80; }
+
+  .cand-option { display: none; }
+  .cand-label {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.1rem 1.25rem; border-radius: 12px;
+    border: 2px solid var(--border);
+    cursor: pointer; transition: all 0.2s; margin-bottom: 0.75rem;
+    background: var(--card-bg);
+  }
+  .cand-label:hover { border-color: rgba(19,136,8,0.4); background: rgba(19,136,8,0.04); }
+  .cand-option:checked + .cand-label {
+    border-color: var(--green); background: rgba(19,136,8,0.08);
+    box-shadow: 0 0 0 1px var(--green);
+  }
+  .cand-radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+  }
+  .cand-option:checked + .cand-label .cand-radio {
+    border-color: var(--green); background: var(--green);
+  }
+  .cand-option:checked + .cand-label .cand-radio::after {
+    content: '✓'; color: white; font-size: 11px; font-weight: 700;
+  }
+  .cand-symbol { font-size: 1.75rem; }
+  .cand-name   { font-weight: 700; font-size: 1rem; }
+  .cand-party  { color: var(--muted); font-size: 0.85rem; }
+  .cand-id     { margin-left: auto; color: var(--muted); font-size: 0.75rem; }
+
+  .confirm-box {
+    background: rgba(255,107,0,0.06); border: 1px solid rgba(255,107,0,0.2);
+    border-radius: 16px; padding: 2rem; margin-bottom: 1.5rem; text-align: center;
+  }
+  .confirm-cand-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; margin: 0.5rem 0;
+  }
+  .warning-box {
+    background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2);
+    border-radius: 10px; padding: 0.9rem 1.1rem;
+    color: #fca5a5; font-size: 0.85rem; margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+</style>
+
+<div class="vote-wrap">
+  <div style="margin-bottom:1.25rem;">
+    <a href="/voter/dashboard" style="color:var(--muted);text-decoration:none;font-size:0.85rem;">← Back to Campaigns</a>
+  </div>
+
+  <div class="page-header">
+    <h1>{{ camp.CampaignName }}</h1>
+    <p>📍 {{ camp.Constituency }} &nbsp;|&nbsp; 🕐 Ends: {{ camp.EndDateTime[:16] }}</p>
+  </div>
+
+  <!-- Step Bar -->
+  <div class="step-bar">
+    <div class="step {% if step == 'select' %}active{% elif step == 'confirm' %}done{% endif %}">1. Select Candidate</div>
+    <div class="step {% if step == 'confirm' %}active{% endif %}">2. Confirm & Authenticate</div>
+    <div class="step">3. Vote Cast</div>
+  </div>
+
+  {% if step == 'select' %}
+  <!-- STEP 1: SELECT CANDIDATE -->
+  <form method="POST">
+    <input type="hidden" name="step" value="select"/>
+    <div class="section-title" style="margin-bottom:1rem;">Choose Your Candidate</div>
+
+    {% for _, cand in candidates.iterrows() %}
+    <input type="radio" class="cand-option" name="candidate_id"
+           value="{{ cand.CandidateID }}" id="cand_{{ cand.CandidateID }}" required/>
+    <label class="cand-label" for="cand_{{ cand.CandidateID }}">
+      <div class="cand-radio"></div>
+      <div class="cand-symbol">
+        {% if cand.PartySymbol == 'Lotus' %}🪷
+        {% elif cand.PartySymbol == 'Hand' %}✋
+        {% elif cand.PartySymbol == 'Broom' %}🧹
+        {% elif cand.PartySymbol == 'Elephant' %}🐘
+        {% elif cand.PartySymbol == 'Cycle' %}🚲
+        {% elif cand.PartySymbol == 'Arrow' %}🏹
+        {% elif cand.PartySymbol == 'Torch' %}🔦
+        {% else %}🔹{% endif %}
+      </div>
+      <div>
+        <div class="cand-name">{{ cand.Name }}</div>
+        <div class="cand-party">{{ cand.PartyName }} &nbsp;·&nbsp; {{ cand.PartySymbol }}</div>
+        {% if cand.AdditionalInfo %}<div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">{{ cand.AdditionalInfo }}</div>{% endif %}
+      </div>
+      <div class="cand-id">{{ cand.CandidateID }}</div>
+    </label>
+    {% endfor %}
+
+    <div style="display:flex;gap:1rem;margin-top:1.5rem;">
+      <a href="/voter/dashboard" class="btn btn-outline">Cancel</a>
+      <button type="submit" class="btn btn-green" style="flex:1;justify-content:center;">
+        Continue to Confirm →
+      </button>
+    </div>
+  </form>
+
+  {% elif step == 'confirm' %}
+  <!-- STEP 2: CONFIRM + RE-AUTH -->
+  <div class="confirm-box">
+    <div style="font-size:0.8rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:0.25rem;">You are voting for</div>
+    <div style="font-size:2.5rem;">
+      {% if selected_cand.PartySymbol == 'Lotus' %}🪷
+      {% elif selected_cand.PartySymbol == 'Hand' %}✋
+      {% elif selected_cand.PartySymbol == 'Broom' %}🧹
+      {% elif selected_cand.PartySymbol == 'Elephant' %}🐘
+      {% elif selected_cand.PartySymbol == 'Cycle' %}🚲
+      {% else %}🔹{% endif %}
+    </div>
+    <div class="confirm-cand-name">{{ selected_cand.Name }}</div>
+    <div style="color:var(--muted);font-size:0.9rem;">{{ selected_cand.PartyName }}</div>
+  </div>
+
+  <div class="warning-box">
+    ⚠️ <strong>This action cannot be undone.</strong> Once submitted, your vote is final.
+  </div>
+
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:1rem;">🔐 Re-enter your Password to confirm</div>
+    <form method="POST">
+      <input type="hidden" name="step" value="confirm"/>
+      <div class="form-group">
+        <label>Your Password</label>
+        <input type="password" name="password" placeholder="••••••••" required autofocus/>
+        <div class="form-hint">We verify your identity one more time before submitting.</div>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:0.5rem;">
+        <a href="/voter/vote/{{ camp.CampaignID }}" class="btn btn-outline">← Go Back</a>
+        <button type="submit" class="btn btn-green" style="flex:1;justify-content:center;">
+          ✓ Submit My Vote
+        </button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
